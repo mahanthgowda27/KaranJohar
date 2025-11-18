@@ -6,11 +6,14 @@
 import bcrypt
 from db import fetch_all, execute
 
+
 def hash_password(password):
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
+
 def check_password(password, hashed):
     return bcrypt.checkpw(password.encode(), hashed.encode())
+
 
 def register_user(email, password, display_name):
     try:
@@ -20,8 +23,9 @@ def register_user(email, password, display_name):
             VALUES (%s, %s, %s)
         """, (email, hashed, display_name))
         return True
-    except:
+    except Exception:
         return False
+
 
 def login_user(email, password):
     rows = fetch_all("SELECT * FROM users WHERE email=%s", (email,))
@@ -32,6 +36,7 @@ def login_user(email, password):
         del user["password_hash"]
         return user
     return None
+
 
 def audit_log(user_id, action, details=""):
     execute(
